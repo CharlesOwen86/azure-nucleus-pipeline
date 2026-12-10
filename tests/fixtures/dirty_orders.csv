@@ -1,0 +1,7 @@
+order_id,order_date,customer_id,product_id,qty,unit_price,discount,channel
+X1,2026-03-01,C001,P01,1,10.00,0,web
+,2026-03-01,C001,P01,1,10.00,0,web
+X2,not-a-date,C001,P01,1,10.00,0,web
+X3,2026-03-01,C001,P01,0,10.00,0,web
+X4,2026-03-01,C001,P01,1,-4.00,0,web
+X5,2026-03-01,C001,P01,1,10.00,1.5,web

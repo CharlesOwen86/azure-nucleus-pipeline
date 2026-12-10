@@ -1,0 +1,7 @@
+{
+  "name": "ir_selfhosted",
+  "properties": {
+    "type": "SelfHosted",
+    "description": "Self-Hosted Integration Runtime that reads Harborline CSVs from the on-prem file share."
+  }
+}

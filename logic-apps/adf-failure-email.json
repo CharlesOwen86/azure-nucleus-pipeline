@@ -1,0 +1,54 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$connections": { "defaultValue": {}, "type": "Object" },
+      "alertEmail": { "defaultValue": "ops@example.com", "type": "String" }
+    },
+    "triggers": {
+      "When_ADF_pipeline_fails": {
+        "type": "ApiConnectionWebhook",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['azuredatafactory']['connectionId']"
+            }
+          },
+          "path": "/subscriptions/@{encodeURIComponent('REPLACE_SUBSCRIPTION')}/resourcegroups/@{encodeURIComponent('REPLACE_RG')}/providers/Microsoft.DataFactory/factories/@{encodeURIComponent('adf-nucleus')}/pipelines/@{encodeURIComponent('pl_onprem_to_bronze')}/events/Failed/subscribe",
+          "method": "POST"
+        }
+      }
+    },
+    "actions": {
+      "Send_failure_email": {
+        "type": "ApiConnection",
+        "inputs": {
+          "host": {
+            "connection": {
+              "name": "@parameters('$connections')['office365']['connectionId']"
+            }
+          },
+          "method": "post",
+          "path": "/v2/Mail",
+          "body": {
+            "To": "@parameters('alertEmail')",
+            "Subject": "Harborline ADF pipeline failed",
+            "Body": "<p>Pipeline @{triggerBody()?['pipelineName']} failed at @{utcNow()}.</p><p>Check Azure Monitor for the run id.</p>"
+          }
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "parameters": {
+    "$connections": {
+      "type": "Object",
+      "defaultValue": {
+        "azuredatafactory": { "connectionId": "", "connectionName": "azuredatafactory", "id": "" },
+        "office365": { "connectionId": "", "connectionName": "office365", "id": "" }
+      }
+    },
+    "alertEmail": { "type": "String", "defaultValue": "ops@example.com" }
+  }
+}

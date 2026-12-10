@@ -1,0 +1,6 @@
+product_id,sku,product_name,category,unit_price,active
+P01,HL-TENT-2P,Ridge 2P Tent,Camping,189.00,Y
+P02,HL-PACK-40,Switchback 40L,Packs,149.50,Y
+P03,HL-BOOT-W,Trailstep Boot,Footwear,129.00,Y
+P04,HL-STOVE,Pocket Stove,Cooking,54.25,Y
+P05,HL-LAMP,Glowstick Lantern,Lighting,22.00,N

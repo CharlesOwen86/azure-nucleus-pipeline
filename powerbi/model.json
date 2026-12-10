@@ -1,0 +1,31 @@
+{
+  "name": "Harborline Nucleus",
+  "source": "synapse serverless / local gold CSVs",
+  "tables": [
+    {
+      "name": "fact_orders",
+      "file": "data/lake/gold/dt=*/fact_orders.csv",
+      "keys": ["order_id", "product_id"]
+    },
+    {
+      "name": "dim_customer",
+      "file": "data/lake/gold/dt=*/dim_customer.csv",
+      "keys": ["customer_id"]
+    },
+    {
+      "name": "dim_product",
+      "file": "data/lake/gold/dt=*/dim_product.csv",
+      "keys": ["product_id"]
+    },
+    {
+      "name": "daily_sales",
+      "file": "data/lake/gold/dt=*/daily_sales.csv",
+      "keys": ["order_date", "category"]
+    }
+  ],
+  "relationships": [
+    { "from": "fact_orders.customer_id", "to": "dim_customer.customer_id" },
+    { "from": "fact_orders.product_id", "to": "dim_product.product_id" }
+  ],
+  "measuresFile": "powerbi/measures.dax"
+}

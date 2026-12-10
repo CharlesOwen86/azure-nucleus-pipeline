@@ -1,0 +1,22 @@
+{
+  "name": "ls_onprem_file",
+  "properties": {
+    "type": "FileServer",
+    "connectVia": {
+      "referenceName": "ir_selfhosted",
+      "type": "IntegrationRuntimeReference"
+    },
+    "typeProperties": {
+      "host": "localhost",
+      "userId": "",
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": {
+          "type": "LinkedServiceReference",
+          "referenceName": "ls_key_vault"
+        },
+        "secretName": "onprem-file-password"
+      }
+    }
+  }
+}

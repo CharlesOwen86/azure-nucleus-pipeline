@@ -1,0 +1,2 @@
+# Local runner uses the Python stdlib only (csv, json, sqlite3).
+# Keep this file so CI and pip -r requirements-dev.txt stay consistent.

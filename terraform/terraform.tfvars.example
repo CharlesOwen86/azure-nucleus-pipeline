@@ -1,0 +1,25 @@
+# Copy to terraform.tfvars (gitignored). Never commit the filled-in file.
+#   copy terraform\terraform.tfvars.example terraform\terraform.tfvars
+#
+# There is no terraform apply in CI. Flags stay off.
+
+location     = "eastus"
+project_name = "nucleus"
+environment  = "dev"
+
+git_account = ""
+git_repo    = ""
+
+enable_resource_group = false
+enable_storage        = false
+enable_data_factory   = false
+enable_key_vault      = false
+enable_databricks     = false
+enable_synapse        = false
+enable_logic_app      = false
+enable_monitor        = false
+
+sql_administrator_login = "sqladminuser"
+# sql_administrator_login_password — set TF_VAR_sql_administrator_login_password locally. Never commit it.
+
+alert_email = "ops@example.com"

@@ -1,0 +1,22 @@
+{
+  "name": "tr_daily_ingest",
+  "properties": {
+    "type": "ScheduleTrigger",
+    "typeProperties": {
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2026-03-06T06:00:00Z",
+        "timeZone": "UTC"
+      }
+    },
+    "pipelines": [
+      {
+        "pipelineReference": {
+          "referenceName": "pl_onprem_to_bronze",
+          "type": "PipelineReference"
+        }
+      }
+    ]
+  }
+}

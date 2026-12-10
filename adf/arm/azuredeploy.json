@@ -1,0 +1,167 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "factoryName": { "type": "string", "defaultValue": "adf-nucleus" },
+    "location": { "type": "string", "defaultValue": "eastus" },
+    "gitAccount": { "type": "string", "defaultValue": "" },
+    "gitRepo": { "type": "string", "defaultValue": "" },
+    "collaborationBranch": { "type": "string", "defaultValue": "main" },
+    "rootFolder": { "type": "string", "defaultValue": "/adf/factory" },
+    "storageAccountName": { "type": "string", "defaultValue": "stnucleuslake" },
+    "keyVaultName": { "type": "string", "defaultValue": "kv-nucleus" },
+    "onPremHost": { "type": "string", "defaultValue": "localhost" },
+    "onPremFolder": { "type": "string", "defaultValue": "C:\\\\data\\\\onprem" }
+  },
+  "variables": {
+    "factoryId": "[resourceId('Microsoft.DataFactory/factories', parameters('factoryName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.DataFactory/factories",
+      "apiVersion": "2018-06-01",
+      "name": "[parameters('factoryName')]",
+      "location": "[parameters('location')]",
+      "identity": { "type": "SystemAssigned" },
+      "properties": {
+        "repoConfiguration": {
+          "type": "FactoryGitHubConfiguration",
+          "accountName": "[parameters('gitAccount')]",
+          "repositoryName": "[parameters('gitRepo')]",
+          "collaborationBranch": "[parameters('collaborationBranch')]",
+          "rootFolder": "[parameters('rootFolder')]",
+          "hostName": "https://github.com"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/integrationRuntimes",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/ir_selfhosted')]",
+      "dependsOn": ["[variables('factoryId')]"],
+      "properties": {
+        "type": "SelfHosted",
+        "description": "Reads Harborline CSVs from the on-prem file share. Auth keys stay in Key Vault, not this template."
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/linkedServices",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/ls_key_vault')]",
+      "dependsOn": ["[variables('factoryId')]"],
+      "properties": {
+        "type": "AzureKeyVault",
+        "typeProperties": {
+          "baseUrl": "[concat('https://', parameters('keyVaultName'), '.vault.azure.net/')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/linkedServices",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/ls_adls_gen2')]",
+      "dependsOn": [
+        "[variables('factoryId')]",
+        "[resourceId('Microsoft.DataFactory/factories/linkedServices', parameters('factoryName'), 'ls_key_vault')]"
+      ],
+      "properties": {
+        "type": "AzureBlobFS",
+        "typeProperties": {
+          "url": "[concat('https://', parameters('storageAccountName'), '.dfs.core.windows.net')]",
+          "accountKey": {
+            "type": "AzureKeyVaultSecret",
+            "store": { "type": "LinkedServiceReference", "referenceName": "ls_key_vault" },
+            "secretName": "adls-access-key"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/linkedServices",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/ls_onprem_file')]",
+      "dependsOn": [
+        "[variables('factoryId')]",
+        "[resourceId('Microsoft.DataFactory/factories/integrationRuntimes', parameters('factoryName'), 'ir_selfhosted')]"
+      ],
+      "properties": {
+        "type": "FileServer",
+        "connectVia": { "referenceName": "ir_selfhosted", "type": "IntegrationRuntimeReference" },
+        "typeProperties": {
+          "host": "[parameters('onPremHost')]",
+          "userId": "",
+          "password": {
+            "type": "AzureKeyVaultSecret",
+            "store": { "type": "LinkedServiceReference", "referenceName": "ls_key_vault" },
+            "secretName": "onprem-file-password"
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/datasets",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/ds_onprem_csv')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/linkedServices', parameters('factoryName'), 'ls_onprem_file')]"
+      ],
+      "properties": {
+        "linkedServiceName": { "referenceName": "ls_onprem_file", "type": "LinkedServiceReference" },
+        "type": "DelimitedText",
+        "typeProperties": {
+          "location": {
+            "type": "FileServerLocation",
+            "folderPath": "[parameters('onPremFolder')]",
+            "fileName": "*.csv"
+          },
+          "columnDelimiter": ",",
+          "firstRowAsHeader": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/datasets",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/ds_adls_bronze')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/linkedServices', parameters('factoryName'), 'ls_adls_gen2')]"
+      ],
+      "properties": {
+        "linkedServiceName": { "referenceName": "ls_adls_gen2", "type": "LinkedServiceReference" },
+        "type": "DelimitedText",
+        "typeProperties": {
+          "location": {
+            "type": "AzureBlobFSLocation",
+            "fileSystem": "bronze",
+            "folderPath": "onprem/dt=@{formatDateTime(utcNow(), 'yyyy-MM-dd')}"
+          },
+          "columnDelimiter": ",",
+          "firstRowAsHeader": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.DataFactory/factories/pipelines",
+      "apiVersion": "2018-06-01",
+      "name": "[concat(parameters('factoryName'), '/pl_onprem_to_bronze')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.DataFactory/factories/datasets', parameters('factoryName'), 'ds_onprem_csv')]",
+        "[resourceId('Microsoft.DataFactory/factories/datasets', parameters('factoryName'), 'ds_adls_bronze')]"
+      ],
+      "properties": {
+        "activities": [
+          {
+            "name": "CopyOnPremCsvToBronze",
+            "type": "Copy",
+            "typeProperties": {
+              "source": { "type": "DelimitedTextSource" },
+              "sink": { "type": "DelimitedTextSink" }
+            },
+            "inputs": [{ "referenceName": "ds_onprem_csv", "type": "DatasetReference" }],
+            "outputs": [{ "referenceName": "ds_adls_bronze", "type": "DatasetReference" }]
+          }
+        ]
+      }
+    }
+  ]
+}

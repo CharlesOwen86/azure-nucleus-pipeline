@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "factoryName": { "value": "adf-nucleus" },
+    "location": { "value": "eastus" },
+    "gitAccount": { "value": "" },
+    "gitRepo": { "value": "" },
+    "collaborationBranch": { "value": "main" },
+    "rootFolder": { "value": "/adf/factory" },
+    "storageAccountName": { "value": "" },
+    "keyVaultName": { "value": "" },
+    "onPremHost": { "value": "" },
+    "onPremFolder": { "value": "" }
+  }
+}

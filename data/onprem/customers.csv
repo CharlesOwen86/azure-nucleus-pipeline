@@ -1,0 +1,7 @@
+customer_id,full_name,email,city,country,signup_date
+C001,  Ana Rivera  ,ana.rivera@example.com,Austin,USA,2024-01-15
+C002,Ben Cole,ben.cole@example.com,Leeds,United Kingdom,2024-02-03
+C003,Chi Nguyen,chi.nguyen@example.com,Hanoi,VN,2024-03-21
+C004,Dee Patel,dee.patel@example.com,Toronto,Canada,2024-04-02
+C005,Eli Marks,eli.marks@example.com,Austin,US,2024-04-18
+C006,  ,ghost@example.com,Dublin,Ireland,2024-05-01

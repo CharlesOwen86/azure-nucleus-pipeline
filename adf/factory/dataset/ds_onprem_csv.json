@@ -1,0 +1,22 @@
+{
+  "name": "ds_onprem_csv",
+  "properties": {
+    "linkedServiceName": {
+      "referenceName": "ls_onprem_file",
+      "type": "LinkedServiceReference"
+    },
+    "type": "DelimitedText",
+    "typeProperties": {
+      "location": {
+        "type": "FileServerLocation",
+        "folderPath": "C:\\data\\onprem",
+        "fileName": "*.csv"
+      },
+      "columnDelimiter": ",",
+      "escapeChar": "\\",
+      "quoteChar": "\"",
+      "firstRowAsHeader": true
+    },
+    "schema": []
+  }
+}

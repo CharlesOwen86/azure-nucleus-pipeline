@@ -1,0 +1,11 @@
+-- Harborline gold model. Import fact_orders, dim_customer, dim_product, daily_sales.
+
+Total Revenue = SUM ( fact_orders[line_amount] )
+
+Order Lines = COUNTROWS ( fact_orders )
+
+Units Sold = SUM ( fact_orders[qty] )
+
+Average Order Value = DIVIDE ( [Total Revenue], DISTINCTCOUNT ( fact_orders[order_id] ) )
+
+Active Products = CALCULATE ( COUNTROWS ( dim_product ), dim_product[active] = TRUE () )
